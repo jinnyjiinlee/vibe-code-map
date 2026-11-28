@@ -6,7 +6,9 @@
 """
 import argparse
 import fnmatch
+import html as htmllib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -36,7 +38,11 @@ def build(repo, mp):
     if not 2 <= len(groups) <= 8:
         problems.append(f"덩어리가 {len(groups)}개 - 3~6개로 묶는다")
     for k, g in enumerate(groups):
-        g.setdefault("color", PALETTE[k % len(PALETTE)])
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", str(g.get("key", ""))):
+            problems.append(f"덩어리 key는 영문·숫자·_·- 만: {g.get('key')!r}")
+            g["key"] = f"g{k}"
+        if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", str(g.get("color", ""))):
+            g["color"] = PALETTE[k % len(PALETTE)]
         g.setdefault("line", "")
     if not any(g.get("core") for g in groups):
         for g in groups[:3]:
@@ -106,8 +112,8 @@ def build(repo, mp):
         "stats": stats,
     }
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", blob)
-    html = html.replace("{{TITLE}}", data["title"].replace("<", "&lt;"))
+    html = TEMPLATE.read_text(encoding="utf-8").replace("{{TITLE}}", htmllib.escape(data["title"], quote=True))
+    html = html.replace("/*__DATA__*/null", blob, 1)
     return html, stats, problems, s
 
 

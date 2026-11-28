@@ -140,7 +140,7 @@ const W=1600,H=900,NS='http://www.w3.org/2000/svg',S=D.stats,SAY=D.say||{},TR=D.
 const GR={};D.groups.forEach(g=>GR[g.key]=g);
 const GK=D.groups.map(g=>g.key),CORE=D.groups.filter(g=>g.core).map(g=>g.key);
 const $=id=>document.getElementById(id);
-const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 const stage=$('stage'),box=$('scenes');
 function fit(){const w=box.clientWidth||innerWidth,h=box.clientHeight||innerHeight,s=Math.min(w/W,h/H);stage.style.transform='translate('+(w-W*s)/2+'px,'+(h-H*s)/2+'px) scale('+s+')'}

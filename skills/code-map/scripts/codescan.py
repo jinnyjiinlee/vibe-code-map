@@ -73,7 +73,9 @@ def collect(root):
         rel_parts = p.relative_to(root).parts
         if any(part in SKIP_DIRS or (part.startswith(".") and part not in (".",)) for part in rel_parts[:-1]):
             continue
-        if not p.is_file() or p.suffix.lower() not in LANG:
+        if p.is_symlink() or not p.is_file() or p.suffix.lower() not in LANG:
+            continue
+        if not p.resolve().is_relative_to(root):
             continue
         rel = p.relative_to(root).as_posix()
         if SECRET_FILE.search(p.name):
