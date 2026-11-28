@@ -25,6 +25,8 @@ svg#sv{position:absolute;inset:0;width:1600px;height:900px}
 #say{left:56px;top:76px;max-width:720px;font-size:21px;line-height:1.45;color:#e9d9bd;border-left:4px solid var(--amber);padding:4px 0 4px 14px}
 #say small{display:block;font-size:14px;color:var(--amber);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
 body.nosay #say{visibility:hidden}
+body.present{--top:0px}
+body.present #top{display:none}
 #cap{left:80px;top:684px;width:1440px}
 #cap .big{font-size:42px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 #cap .small{font-size:25px;color:var(--sub);margin-top:10px;line-height:1.45}
@@ -112,7 +114,7 @@ details.t summary{cursor:pointer;font-weight:700;font-size:14px;color:#5b6470}
 </style></head><body class="scenes">
 <div id="top"><span class="nm">{{TITLE}} 코드 지도</span>
  <button id="tabS" class="cur">장면으로 보기</button><button id="tabM">지도로 보기</button>
- <span class="sp"></span><span class="hint" id="hint">→ 다음 · ← 이전 · P 자동 재생 · H 말 가리기</span></div>
+ <span class="sp"></span><span class="hint" id="hint">→ 다음 · ← 이전 · P 자동 재생 · H 말 가리기 · F 전체 화면</span></div>
 <div id="scenes"><div id="stage">
 <svg id="sv" viewBox="0 0 1600 900">
  <defs>
@@ -207,7 +209,7 @@ const FEW=MAIN.length<=16;
 function layoutGroups(only){GK.forEach(g=>{const L=GL[g];const list=MAIN.filter(n=>n.g===g);
   if(FEW){list.forEach((n,j)=>{n.t.x=L.cx-Math.min(L.R-30,70);n.t.y=L.cy+(j-(list.length-1)/2)*Math.min(44,(2*L.R-40)/Math.max(1,list.length))})}
   else phyl(list,L.cx,L.cy,Math.min(L.R-18,24*Math.sqrt(list.length)+10));
-  list.forEach(n=>{n.t.o=only&&!only.includes(g)?.1:1;n.t.r=FEW?11:NG<=3?9:7;if(FEW){n.lab=1;n.fs=15}})})}
+  list.forEach(n=>{n.t.o=only&&!only.includes(g)?.1:1;n.t.r=FEW?11:NG<=3?9:7;if(FEW&&(!only||only.includes(g))){n.lab=1;n.fs=15}})})}
 // 흐름 배치
 const ST=D.flow.steps,NS_=ST.length,DX=NS_>1?Math.min(160,1240/(NS_-1)):0,X0F=800-DX*(NS_-1)/2;
 const PT=ST.map((p,k)=>Object.assign({},p,{node:byI[p.i],x:X0F+k*DX,y:k%2?540:420}));
@@ -289,11 +291,15 @@ function nav(){
   const cur=beat===0?-1:scene;
   $('nav').innerHTML=SCN.map((s,k)=>'<button data-s="'+k+'" class="'+(k===cur?'cur':'')+'">'+(k+1)+' '+s+'</button>').join('')+
    '<span class="sp"></span><button id="hs" class="'+(document.body.classList.contains('nosay')?'on':'')+'">'+(document.body.classList.contains('nosay')?'말 보이기 (H)':'말 가리기 (H)')+'</button>'+
-   '<button id="pp" class="'+(playing?'on':'')+'">'+(playing?'자동 재생 중 (P)':'자동 재생 (P)')+'</button>';
+   '<button id="pp" class="'+(playing?'on':'')+'">'+(playing?'자동 재생 중 (P)':'자동 재생 (P)')+'</button>'+
+   '<button id="fs">'+(document.fullscreenElement?'전체 화면 끝 (F)':'전체 화면 (F)')+'</button>';
   $('nav').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(FIRST[+b.dataset.s]));
-  $('pp').onclick=toggle;$('hs').onclick=toggleSay;
+  $('pp').onclick=toggle;$('hs').onclick=toggleSay;$('fs').onclick=present;
 }
 function toggle(){playing=!playing;if(playing&&beat===B.length-1)beat=0;go(beat)}
+function present(){const on=!document.fullscreenElement;
+  if(on){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement)}else if(document.exitFullscreen)document.exitFullscreen()}
+document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('present',!!document.fullscreenElement);setTimeout(fit,50);nav()});
 function toggleSay(){document.body.classList.toggle('nosay');nav()}
 
 function tipShow(n){if(scene!==3||n.o<.3)return;const t=$('tip');
@@ -375,8 +381,9 @@ $('tabS').onclick=()=>tab('s');$('tabM').onclick=()=>tab('m');
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('viewer').classList.remove('on');return}
   if($('viewer').classList.contains('on')||!document.body.classList.contains('scenes'))return;
-  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(beat+1)}
-  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(beat-1)}
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();playing=false;go(beat+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();playing=false;go(beat-1)}
+  else if(e.key==='f'||e.key==='F'||e.key==='ㄹ')present();
   else if(e.key==='p'||e.key==='P'||e.key==='ㅔ')toggle();
   else if(e.key==='h'||e.key==='H'||e.key==='ㅗ')toggleSay();
   else if(e.key==='Home')go(0);
