@@ -156,7 +156,7 @@ def redact(code):
 def _strip_comments(code, lang):
     if lang == "py" or lang == "rb":
         return re.sub(r"#.*", "", code)
-    return re.sub(r"//.*|/\*.*?\*/", "", code, flags=re.S)
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.S)
 
 
 def _resolve_js(src, spec, by_path):
@@ -250,7 +250,7 @@ def find_edges(files):
                 if t in py_mods and py_mods[t] != fid:
                     edges.add((fid, py_mods[t]))
         if lang not in ("js", "py", "web"):
-            body = re.sub(r"^\s*(import|package|using|use) .*$", "", code, flags=re.M)
+            body = re.sub(r"^\s*(@\w+\s+)?(import|package|using|use) .*$", "", code, flags=re.M)
             body = _strip_comments(body, lang)
             words = set(re.findall(r"[A-Za-z_]\w{3,}", body))
             for (l2, n), owners in name_owner.items():

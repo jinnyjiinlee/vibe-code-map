@@ -203,7 +203,11 @@ GK.forEach(g=>{const L=GL[g],G=GR[g];
 });
 svgOv('arrows',el=>{for(let k=0;k+1<CORE.length;k++){const a=GL[CORE[k]],b=GL[CORE[k+1]];if(Math.abs(GK.indexOf(CORE[k])-GK.indexOf(CORE[k+1]))!==1)continue;
   mk('path',{d:'M'+(a.cx+a.R+12)+' '+CY+'L'+(b.cx-b.R-16)+' '+CY,stroke:'#7f8a99','stroke-width':4,fill:'none','marker-end':'url(#ah)'},el)}});
-function layoutGroups(only){GK.forEach(g=>{const L=GL[g];const list=MAIN.filter(n=>n.g===g);phyl(list,L.cx,L.cy,L.R-18);list.forEach(n=>{n.t.o=only&&!only.includes(g)?.1:1;n.t.r=NG<=3?9:7})})}
+const FEW=MAIN.length<=16;
+function layoutGroups(only){GK.forEach(g=>{const L=GL[g];const list=MAIN.filter(n=>n.g===g);
+  if(FEW){list.forEach((n,j)=>{n.t.x=L.cx-Math.min(L.R-30,70);n.t.y=L.cy+(j-(list.length-1)/2)*Math.min(44,(2*L.R-40)/Math.max(1,list.length))})}
+  else phyl(list,L.cx,L.cy,Math.min(L.R-18,24*Math.sqrt(list.length)+10));
+  list.forEach(n=>{n.t.o=only&&!only.includes(g)?.1:1;n.t.r=FEW?11:NG<=3?9:7;if(FEW){n.lab=1;n.fs=15}})})}
 // 흐름 배치
 const ST=D.flow.steps,NS_=ST.length,DX=NS_>1?Math.min(160,1240/(NS_-1)):0,X0F=800-DX*(NS_-1)/2;
 const PT=ST.map((p,k)=>Object.assign({},p,{node:byI[p.i],x:X0F+k*DX,y:k%2?540:420}));
