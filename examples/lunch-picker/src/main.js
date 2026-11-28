@@ -17,6 +17,6 @@ form.addEventListener('submit', (event) => {
   const recent = loadRecent();
   const choice = pickMenu(answer, recent);
   renderResult(document.getElementById('result'), choice, explain(choice, answer));
-  saveMeal(choice.name);
+  if (choice) saveMeal(choice.name);
   renderHistory(document.getElementById('history'), loadRecent());
 });

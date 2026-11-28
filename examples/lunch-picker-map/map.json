@@ -2,39 +2,145 @@
   "title": "점심 고르기",
   "oneLiner": "날씨·기분·예산을 고르면 오늘 점심 메뉴 하나를 골라 주는 작은 웹 앱",
   "groups": [
-    {"key": "screen", "name": "화면", "line": "고르는 칸·버튼·결과 카드", "core": true},
-    {"key": "brain", "name": "두뇌", "line": "메뉴마다 점수를 매겨 하나를 고른다", "core": true},
-    {"key": "note", "name": "수첩", "line": "먹은 기록과 기본값을 기억한다", "core": true},
-    {"key": "hub", "name": "연결", "line": "화면이 열리면 셋을 이어 준다"}
+    {
+      "key": "screen",
+      "name": "화면",
+      "line": "고르는 칸·버튼·결과 카드",
+      "core": true
+    },
+    {
+      "key": "brain",
+      "name": "두뇌",
+      "line": "메뉴마다 점수를 매겨 하나를 고른다",
+      "core": true
+    },
+    {
+      "key": "note",
+      "name": "수첩",
+      "line": "먹은 기록과 기본값을 기억한다",
+      "core": true
+    },
+    {
+      "key": "hub",
+      "name": "연결",
+      "line": "화면이 열리면 셋을 이어 준다"
+    }
   ],
   "files": {
-    "index.html": {"group": "screen", "sub": "뼈대", "desc": "화면 뼈대 - 날씨·기분·예산 칸과 「골라 줘」 버튼"},
-    "style.css": {"group": "screen", "sub": "뼈대", "desc": "색·글자 크기·카드 모양"},
-    "src/ui/form.js": {"group": "screen", "sub": "그리기와 읽기", "desc": "고른 날씨·기분·예산을 읽어 질문지 한 장으로 만든다"},
-    "src/ui/result-card.js": {"group": "screen", "sub": "그리기와 읽기", "desc": "고른 메뉴·이유·가격을 카드로 보여 준다"},
-    "src/ui/history-list.js": {"group": "screen", "sub": "그리기와 읽기", "desc": "최근에 먹은 메뉴 목록을 그린다"},
-    "src/rules/menus.js": {"group": "brain", "sub": "재료", "desc": "고를 수 있는 메뉴 8개. 메뉴를 더하려면 여기 한 줄"},
-    "src/rules/score.js": {"group": "brain", "sub": "규칙", "desc": "점수 규칙 - 날씨 맞으면 +2, 기분 맞으면 +1, 예산 넘으면 탈락"},
-    "src/rules/pick.js": {"group": "brain", "sub": "규칙", "desc": "점수가 가장 높은 메뉴 하나. 최근 3번 먹은 건 뺀다"},
-    "src/rules/reasons.js": {"group": "brain", "sub": "규칙", "desc": "왜 골랐는지 사람 말 한 문장으로"},
-    "src/store/history.js": {"group": "note", "sub": "기록", "desc": "먹은 메뉴를 브라우저 안 작은 메모장(localStorage)에 10개까지 남긴다"},
-    "src/store/settings.js": {"group": "note", "sub": "기본값", "desc": "처음 열 때 예산 기본값 1만 원"},
-    "src/main.js": {"group": "hub", "sub": "앱 시작", "desc": "화면이 열리면 버튼에 「눌리면 이렇게 해」를 걸어 둔다. 모든 덩어리를 여기서 잇는다"}
+    "index.html": {
+      "group": "screen",
+      "sub": "뼈대",
+      "desc": "화면 뼈대 - 날씨·기분·예산 칸과 「골라 줘」 버튼"
+    },
+    "style.css": {
+      "group": "screen",
+      "sub": "뼈대",
+      "desc": "색·글자 크기·카드 모양"
+    },
+    "src/ui/form.js": {
+      "group": "screen",
+      "sub": "그리기와 읽기",
+      "desc": "고른 날씨·기분·예산을 읽어 질문지 한 장으로 만든다"
+    },
+    "src/ui/result-card.js": {
+      "group": "screen",
+      "sub": "그리기와 읽기",
+      "desc": "고른 메뉴·이유·가격을 카드로 보여 준다"
+    },
+    "src/ui/history-list.js": {
+      "group": "screen",
+      "sub": "그리기와 읽기",
+      "desc": "최근에 먹은 메뉴 목록을 그린다"
+    },
+    "src/rules/menus.js": {
+      "group": "brain",
+      "sub": "재료",
+      "desc": "고를 수 있는 메뉴 8개. 메뉴를 더하려면 여기 한 줄"
+    },
+    "src/rules/score.js": {
+      "group": "brain",
+      "sub": "규칙",
+      "desc": "점수 규칙 - 날씨 맞으면 +2, 기분 맞으면 +1, 예산 넘으면 탈락"
+    },
+    "src/rules/pick.js": {
+      "group": "brain",
+      "sub": "규칙",
+      "desc": "점수가 가장 높은 메뉴 하나. 최근 3번 먹은 건 뺀다"
+    },
+    "src/rules/reasons.js": {
+      "group": "brain",
+      "sub": "규칙",
+      "desc": "왜 골랐는지 사람 말 한 문장으로"
+    },
+    "src/store/history.js": {
+      "group": "note",
+      "sub": "기록",
+      "desc": "먹은 메뉴를 브라우저 안 작은 메모장(localStorage)에 10개까지 남긴다"
+    },
+    "src/store/settings.js": {
+      "group": "note",
+      "sub": "기본값",
+      "desc": "처음 열 때 예산 기본값 1만 원"
+    },
+    "src/main.js": {
+      "group": "hub",
+      "sub": "앱 시작",
+      "desc": "화면이 열리면 버튼에 「눌리면 이렇게 해」를 걸어 둔다. 모든 덩어리를 여기서 잇는다"
+    }
   },
   "flow": {
     "title": "「골라 줘」 버튼 한 번이 지나가는 길",
     "steps": [
-      {"file": "src/main.js", "cap": "버튼이 눌린 걸 알아채요", "sub": "화면이 열릴 때 버튼에 「눌리면 이렇게 해」를 걸어 둔 파일"},
-      {"file": "src/ui/form.js", "cap": "고른 칸을 질문지 한 장으로", "sub": "날씨 · 기분 · 예산 세 가지를 읽는다"},
-      {"file": "src/store/history.js", "cap": "최근에 먹은 걸 수첩에서 꺼내요", "sub": "같은 메뉴를 연달아 고르지 않으려고"},
-      {"file": "src/rules/pick.js", "cap": "메뉴를 줄 세울 준비", "sub": "최근 3번 안에 먹은 메뉴는 먼저 뺀다"},
-      {"file": "src/rules/menus.js", "cap": "메뉴 8개를 꺼내요", "sub": "메뉴마다 어울리는 날씨·기분 꼬리표가 붙어 있다"},
-      {"file": "src/rules/score.js", "cap": "메뉴마다 점수를 매겨요", "sub": "날씨 맞으면 +2 · 기분 맞으면 +1 · 예산 넘으면 탈락"},
-      {"file": "src/rules/reasons.js", "cap": "고른 이유를 한 문장으로", "sub": "「비 오는 날이고 피곤한 날에 잘 어울려요」"},
-      {"file": "src/ui/result-card.js", "cap": "결과 카드에 보여 줘요", "sub": "메뉴 이름 · 이유 · 가격"},
-      {"file": "src/ui/history-list.js", "cap": "최근 목록에 한 줄 더", "sub": "다음에 누를 땐 이 메뉴가 빠진다"}
+      {
+        "file": "src/main.js",
+        "cap": "버튼이 눌린 걸 알아채요",
+        "sub": "화면이 열릴 때 버튼에 「눌리면 이렇게 해」를 걸어 둔 파일"
+      },
+      {
+        "file": "src/ui/form.js",
+        "cap": "고른 칸을 질문지 한 장으로",
+        "sub": "날씨 · 기분 · 예산 세 가지를 읽는다"
+      },
+      {
+        "file": "src/store/history.js",
+        "cap": "최근에 먹은 걸 수첩에서 꺼내요",
+        "sub": "같은 메뉴를 연달아 고르지 않으려고"
+      },
+      {
+        "file": "src/rules/pick.js",
+        "cap": "메뉴를 줄 세울 준비",
+        "sub": "최근 3번 안에 먹은 메뉴는 먼저 뺀다"
+      },
+      {
+        "file": "src/rules/menus.js",
+        "cap": "메뉴 8개를 꺼내요",
+        "sub": "메뉴마다 어울리는 날씨·기분 꼬리표가 붙어 있다"
+      },
+      {
+        "file": "src/rules/score.js",
+        "cap": "메뉴마다 점수를 매겨요",
+        "sub": "날씨 맞으면 +2 · 기분 맞으면 +1 · 예산 넘으면 탈락"
+      },
+      {
+        "file": "src/rules/reasons.js",
+        "cap": "고른 이유를 한 문장으로",
+        "sub": "「비 오는 날이고 피곤한 날에 잘 어울려요」"
+      },
+      {
+        "file": "src/ui/result-card.js",
+        "cap": "결과 카드에 보여 줘요",
+        "sub": "메뉴 이름 · 이유 · 가격"
+      },
+      {
+        "file": "src/ui/history-list.js",
+        "cap": "최근 목록에 한 줄 더",
+        "sub": "다음에 누를 땐 이 메뉴가 빠진다"
+      }
     ],
-    "end": {"cap": "버튼 한 번 = 파일 9개를 지나 결과 카드까지", "sub": "화면이 묻고 → 두뇌가 고르고 → 수첩이 기억한다"}
+    "end": {
+      "cap": "버튼 한 번 = 파일 9개를 지나 결과 카드까지",
+      "sub": "화면이 묻고 → 두뇌가 고르고 → 수첩이 기억한다"
+    }
   },
   "say": {
     "title": "제가 AI랑 만든 점심 고르기 앱인데, 코드가 어떻게 생겼는지 그림으로 보여 드릴게요.",
@@ -54,8 +160,133 @@
     "run": "npm test"
   },
   "glossary": [
-    {"word": "import", "plain": "다른 파일에 있는 기능을 빌려 오는 줄"},
-    {"word": "localStorage", "plain": "브라우저 안에 있는 작은 메모장. 창을 닫아도 남는다"},
-    {"word": "테스트(검사)", "plain": "「이렇게 넣으면 이렇게 나와야 한다」를 적어 둔 코드. 자동으로 맞는지 확인해 준다"}
-  ]
+    {
+      "word": "import",
+      "plain": "다른 파일에 있는 기능을 빌려 오는 줄"
+    },
+    {
+      "word": "localStorage",
+      "plain": "브라우저 안에 있는 작은 메모장. 창을 닫아도 남는다"
+    },
+    {
+      "word": "테스트(검사)",
+      "plain": "「이렇게 넣으면 이렇게 나와야 한다」를 적어 둔 코드. 자동으로 맞는지 확인해 준다"
+    }
+  ],
+  "notes": {
+    "src/main.js": [
+      {
+        "from": 2,
+        "to": 8,
+        "say": "다른 파일에서 기능을 빌려 온다 - 칸 읽기·결과 카드·메뉴 고르기·기록"
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "say": "화면이 열리면: 예산 칸에 기본값을 넣고, 최근 먹은 목록을 그린다"
+      },
+      {
+        "from": 14,
+        "to": 22,
+        "say": "「골라 줘」를 누르면: 칸 읽기 → 최근 기록 꺼내기 → 메뉴 고르기 → 결과 카드 → 기록 저장 → 목록 다시 그리기"
+      }
+    ],
+    "src/rules/pick.js": [
+      {
+        "from": 3,
+        "to": 6,
+        "say": "메뉴 목록과 점수 규칙을 빌려 오고, 「최근 3번은 빼기」 숫자를 정해 둔다"
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "say": "최근 3번 안에 먹은 메뉴는 먼저 뺀다"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "say": "남은 메뉴마다 점수를 매기고, 탈락(-1)은 버리고, 점수 높은 순 → 같으면 싼 순으로 줄 세운다"
+      },
+      {
+        "from": 15,
+        "to": 15,
+        "say": "맨 앞 하나를 고른다. 없으면 「없음」"
+      }
+    ],
+    "src/rules/score.js": [
+      {
+        "from": 3,
+        "to": 4,
+        "say": "점수 크기 - 날씨 맞으면 2점, 기분 맞으면 1점. 바꾸고 싶으면 이 숫자만"
+      },
+      {
+        "from": 7,
+        "to": 7,
+        "say": "예산보다 비싸면 바로 탈락"
+      },
+      {
+        "from": 8,
+        "to": 11,
+        "say": "0점에서 시작해 날씨·기분 꼬리표가 맞을 때마다 더한다"
+      }
+    ],
+    "src/rules/reasons.js": [
+      {
+        "from": 2,
+        "to": 3,
+        "say": "영어 이름표를 사람 말로 바꾸는 표 - sunny는 「맑은 날」"
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "say": "맞은 날씨·기분만 이유로 모은다"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "say": "하나도 안 맞으면 「무난한 메뉴」, 맞으면 「○○이고 ○○에 잘 어울려요」"
+      }
+    ],
+    "src/store/history.js": [
+      {
+        "from": 2,
+        "to": 3,
+        "say": "메모장에 붙일 이름과, 최대 10개까지만 남긴다는 숫자"
+      },
+      {
+        "from": 5,
+        "to": 11,
+        "say": "기록 꺼내기 - 메모장에서 읽고, 없거나 깨졌으면 빈 목록"
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "say": "기록 남기기 - 새 메뉴를 맨 앞에 넣고 10개만 남겨 저장"
+      }
+    ],
+    "src/ui/form.js": [
+      {
+        "from": 2,
+        "to": 9,
+        "say": "화면 칸에서 날씨·기분·예산을 읽어 질문지 한 장으로 묶는다. 예산을 비우면 0"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "say": "처음 열 때 예산 칸에 기본값 채우기"
+      }
+    ],
+    "src/ui/result-card.js": [
+      {
+        "from": 3,
+        "to": 4,
+        "say": "고른 메뉴가 없으면 「예산을 올려 보세요」 안내"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "say": "있으면 메뉴 이름·이유·가격을 카드에 쓰고 카드를 보이게 한다"
+      }
+    ]
+  }
 }

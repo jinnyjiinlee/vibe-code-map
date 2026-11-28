@@ -111,6 +111,10 @@ details.t summary{cursor:pointer;font-weight:700;font-size:14px;color:#5b6470}
 #code .r{display:flex}
 #code .r i{font-style:normal;color:#5d6673;min-width:50px;text-align:right;padding-right:14px;user-select:none}
 #code .r s{text-decoration:none;white-space:pre-wrap;word-break:break-all;padding-right:16px}
+#code .nt{margin:12px 16px 2px 12px;padding:7px 12px;border-radius:8px;background:#2a2416;color:#f6d9a6;font-family:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;font-size:15.5px;line-height:1.5;border-left:4px solid #f0a640}
+#code .nt b{color:#f0a640;font-weight:800;margin-right:8px;font-size:13.5px}
+#code .r.in i{color:#f0a640;box-shadow:inset -3px 0 0 #f0a64088}
+#code.nonote .nt{display:none}#code.nonote .r.in i{color:#5d6673;box-shadow:none}
 .k{color:#c792ea}.s{color:#c3e88d}.c{color:#7f8a99;font-style:italic}.n{color:#f78c6c}
 @media (max-width:760px){.flow{flex-direction:column}.arrow{width:auto;transform:rotate(90deg)}#top .hint{display:none}#top .nm{display:none}}
 </style></head><body class="scenes">
@@ -137,7 +141,7 @@ details.t summary{cursor:pointer;font-weight:700;font-size:14px;color:#5b6470}
 <div id="bar"></div>
 </div></div>
 <main id="map"></main>
-<aside id="viewer"><div id="vh"><button id="x">닫기 Esc</button><div class="p"></div><div class="d"></div></div><pre id="code"></pre></aside>
+<aside id="viewer"><div id="vh"><button id="x">닫기 Esc</button><button id="nb">설명 끄기</button><div class="p"></div><div class="d"></div></div><pre id="code"></pre></aside>
 <script>
 const D=/*__DATA__*/null;
 const W=1600,H=900,NS='http://www.w3.org/2000/svg',S=D.stats,SAY=D.say||{},TR=D.trust||{};
@@ -380,9 +384,13 @@ function show(i){const n=byI[i],V=$('viewer');playing=false;clearTimeout(timer);
     if(blk){body='<span class="c">'+esc(l)+'</span>';if(l.includes(blk))blk=null}
     else{const t=l.trim(),q=lang==='py'?(t.startsWith('"""')?'"""':t.startsWith("'''")?"'''":null):(t.startsWith('/*')?'*/':null);
       if(q){body='<span class="c">'+esc(l)+'</span>';const rest=lang==='py'?t.slice(3):t.slice(2);if(!rest.includes(q))blk=q}else body=hl(l,lang)}
-    return '<div class="r"><i>'+(k+1)+'</i><s>'+(body||' ')+'</s></div>'}).join('');
+    const ln=k+1,head=(n.nt||[]).filter(x=>x.a===ln).map(x=>'<div class="nt"><b>'+(x.a===x.b?x.a+'줄':x.a+'~'+x.b+'줄')+'</b>'+esc(x.s)+'</div>').join('');
+    const inn=(n.nt||[]).some(x=>ln>=x.a&&ln<=x.b);
+    return head+'<div class="r'+(inn?' in':'')+'"><i>'+ln+'</i><s>'+(body||' ')+'</s></div>'}).join('');
+  $('nb').style.display=(n.nt||[]).length?'':'none';
   $('code').scrollTop=0;V.classList.add('on')}
 $('x').onclick=()=>$('viewer').classList.remove('on');
+$('nb').onclick=()=>{const off=$('code').classList.toggle('nonote');$('nb').textContent=off?'설명 보기':'설명 끄기'};
 
 // ---------- 탭·키 ----------
 function tab(m){document.body.classList.toggle('scenes',m==='s');$('tabS').classList.toggle('cur',m==='s');$('tabM').classList.toggle('cur',m==='m');

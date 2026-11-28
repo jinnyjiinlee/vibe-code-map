@@ -127,6 +127,22 @@ def build(repo, mp):
     if len({x["i"] for x in steps}) != len(steps):
         problems.append("흐름에 같은 파일이 두 번 나옴 - 한 번씩만")
 
+    # 줄 설명(notes): 코드 파일은 안 고치고, 코드 보기 창에만 붙인다
+    line_notes = {}
+    for path, items in (mp.get("notes") or {}).items():
+        f = by_path.get(path)
+        if not f:
+            problems.append(f"줄 설명을 단 파일이 없음: {path}")
+            continue
+        ok = []
+        for it in items:
+            a_, b_ = int(it.get("from", 0)), int(it.get("to", it.get("from", 0)))
+            if not (1 <= a_ <= b_ <= f["lines"]) or not it.get("say"):
+                problems.append(f"줄 설명 범위가 이상함: {path} {a_}~{b_}줄 (파일은 {f['lines']}줄)")
+                continue
+            ok.append({"a": a_, "b": b_, "s": it["say"]})
+        line_notes[f["id"]] = sorted(ok, key=lambda x: x["a"])
+
     main = [f for f in files if not f["test"]]
     tests = [f for f in files if f["test"]]
     main_edges = [(a, b) for a, b in edges if not files[a]["test"] and not files[b]["test"]]
@@ -138,7 +154,8 @@ def build(repo, mp):
         "gtests": {g: sum(f["tests"] for f in tests if f["group"] == g) for g in gkeys},
     }
     nodes = [{"i": f["id"], "n": f["show"], "p": f["path"], "g": f["group"], "sub": f["sub"], "d": f["desc"],
-              "ln": f["lines"], "t": f["test"], "tc": f["tests"], "code": codescan.redact(f["code"])} for f in files]
+              "ln": f["lines"], "t": f["test"], "tc": f["tests"], "nt": line_notes.get(f["id"], []),
+              "code": codescan.redact(f["code"])} for f in files]
     data = {
         "title": mp.get("title") or s["name"], "oneLiner": mp.get("oneLiner", ""),
         "groups": groups, "nodes": nodes, "edges": edges,
