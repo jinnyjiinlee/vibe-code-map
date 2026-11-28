@@ -25,6 +25,8 @@ svg#sv{position:absolute;inset:0;width:1600px;height:900px}
 #say{left:56px;top:76px;max-width:720px;font-size:21px;line-height:1.45;color:#e9d9bd;border-left:4px solid var(--amber);padding:4px 0 4px 14px}
 #say small{display:block;font-size:14px;color:var(--amber);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
 body.nosay #say{visibility:hidden}
+#rot{display:none;position:absolute;left:12px;right:12px;bottom:14px;color:#c9ced6;font-size:14px;line-height:1.5;text-align:center;z-index:5}
+@media (max-width:700px) and (orientation:portrait){#rot{display:block}}
 body.present{--top:0px}
 body.present #top{display:none}
 #cap{left:80px;top:684px;width:1440px}
@@ -115,7 +117,7 @@ details.t summary{cursor:pointer;font-weight:700;font-size:14px;color:#5b6470}
 <div id="top"><span class="nm">{{TITLE}} 코드 지도</span>
  <button id="tabS" class="cur">장면으로 보기</button><button id="tabM">지도로 보기</button>
  <span class="sp"></span><span class="hint" id="hint">→ 다음 · ← 이전 · P 자동 재생 · H 말 가리기 · F 전체 화면</span></div>
-<div id="scenes"><div id="stage">
+<div id="scenes"><div id="rot">휴대폰은 가로로 돌리면 크게 보여요.<br>글로 보려면 위의 「지도로 보기」</div><div id="stage">
 <svg id="sv" viewBox="0 0 1600 900">
  <defs>
   <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -334,7 +336,7 @@ function frame(now){
 function fileBtn(n){return '<li><button class="fbtn" data-i="'+n.i+'"><span class="fn">'+esc(n.n)+'</span><span class="ln">'+n.ln+'줄</span></button>'+(n.d?'<div class="fd">'+esc(n.d)+'</div>':'')+'</li>'}
 function buildMap(){
   const gnode=g=>'<a class="node" href="#g-'+g+'" style="--c:'+GR[g].color+'"><b>'+esc(GR[g].name)+'</b><span>'+esc(GR[g].line)+'</span></a>';
-  let h='<h1>'+esc(D.title)+' 코드 지도</h1><p class="lead">'+esc(D.oneLiner)+(D.oneLiner?' ':'')+'<b>파일 이름을 누르면 오른쪽에 실제 코드</b>가 열린다.</p>'+
+  let h='<h1>'+esc(D.title)+' 코드 지도</h1><p class="lead">'+esc(D.oneLiner)+(D.oneLiner?(/[.!?다요]$/.test(D.oneLiner)?' ':'. '):'')+'<b>파일 이름을 누르면 오른쪽에 실제 코드</b>가 열린다.</p>'+
    '<p class="stats">코드 파일 '+S.files+'개 · '+fmt(S.lines)+'줄 · 테스트 파일 '+S.testFiles+'개 · 검사 '+S.tests+'개</p>';
   h+='<div class="flow">'+CORE.map(gnode).join('<div class="arrow">→</div>')+'</div>';
   const rest=GK.filter(g=>!CORE.includes(g));if(rest.length)h+='<div class="under">'+rest.map(gnode).join('')+'</div>';else h+='<div style="height:26px"></div>';
@@ -392,7 +394,7 @@ addEventListener('keydown',e=>{
 buildMap();
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#(\d+)$/);if(location.hash==='#map')tab('m');else if(m){tab('s');playing=false;go(+m[1])}});
 const hb=location.hash.match(/^#(\d+)$/);
-if(location.hash==='#map')tab('m');else fit();
+if(location.hash==='#map'||(!location.hash&&innerWidth<700&&innerHeight>innerWidth))tab('m');else fit();
 if(hb)playing=false;
 requestAnimationFrame(frame);
 setTimeout(()=>go(hb?+hb[1]:0),300);
