@@ -6,7 +6,7 @@
 
 > 코드 지도 만들어 줘
 
-그러면 Claude가 저장소를 읽고 HTML 파일 한 장을 만들어 준다.
+그러면 Claude가 내 프로젝트의 코드를 읽고, 파일 한 장짜리 설명 화면(HTML)을 만들어 준다. 더블클릭하면 브라우저로 열린다.
 
 ![덩어리 장면](docs/screenshots/1-groups.png)
 
@@ -31,15 +31,34 @@
 
 직접 열어 보기: [examples/lunch-picker-map/코드_지도.html](examples/lunch-picker-map/코드_지도.html) (내려받아 브라우저로 열기)
 
-## 설치 (3단계)
+## 시작하기 (3단계)
 
-1. 이 저장소를 내려받는다 - 초록색 **Code** 버튼 → **Download ZIP** → 압축 풀기
-2. 압축 푼 폴더 안 `skills/code-map` 폴더를 내 컴퓨터의 `~/.claude/skills/` 폴더에 복사한다
-   - 맥 터미널이 편하면 한 줄: `cp -R skills/code-map ~/.claude/skills/`
-   - `~/.claude/skills` 폴더가 없으면 새로 만든다
-3. Claude Code를 새로 열고 내 프로젝트 폴더에서 **「코드 지도 만들어 줘」**라고 말한다
+**1. 설치 - Claude에게 부탁하기.** Claude Code를 열고 아래 문장을 그대로 붙여 넣는다.
 
-결과는 프로젝트 안 `코드지도/코드_지도.html`에 생긴다. 더블클릭하면 브라우저로 열린다.
+```text
+이 스킬 설치해 줘: https://github.com/jinnyjiinlee/vibe-code-map
+```
+
+Claude가 알아서 내려받아 제자리(`~/.claude/skills/code-map`)에 넣어 준다. 중간에 「실행해도 될까요?」라고 물으면 허용을 누른다.
+
+**2. Claude Code를 껐다 켠다.** 새로 연 창부터 스킬이 보인다.
+
+**3. 내 프로젝트 폴더를 열고 말한다.**
+
+```text
+코드 지도 만들어 줘
+```
+
+1~3분 뒤 프로젝트 안에 `코드지도/코드_지도.html`이 생기고 브라우저로 열린다.
+
+<details>
+<summary>손으로 설치하고 싶다면</summary>
+
+- 맥 터미널에 한 줄: `curl -fsSL https://raw.githubusercontent.com/jinnyjiinlee/vibe-code-map/main/install.sh | sh`
+- 또는 이 페이지 초록색 **Code** 버튼 → **Download ZIP** → 압축 풀기 → 안의 `skills/code-map` 폴더를 `~/.claude/skills/` 안에 복사
+  - `~/.claude`는 숨김 폴더다. 맥 Finder에서 `Cmd + Shift + G`를 누르고 `~/.claude/skills`를 입력하면 열린다. 폴더가 없으면 만든다
+
+</details>
 
 ## 필요한 것
 
@@ -50,7 +69,7 @@
 ## 어떤 프로젝트에 되나
 
 JavaScript·TypeScript(React·Next.js·Vue 등), Python, Kotlin·Java, Swift, Go, Ruby, PHP, Rust, Dart, HTML·CSS.
-파일 600개까지 읽는다. 아주 큰 저장소는 Claude에게 「src 폴더만」처럼 범위를 말해 주면 된다.
+파일 600개까지 읽는다. 아주 큰 프로젝트는 Claude에게 「src 폴더만」처럼 범위를 말해 주면 된다.
 
 ## 자주 묻는 것
 
@@ -67,7 +86,7 @@ JavaScript·TypeScript(React·Next.js·Vue 등), Python, Kotlin·Java, Swift, Go
 ```
 skills/code-map/          스킬 본체 (이 폴더를 복사)
   SKILL.md                Claude가 따르는 순서
-  scripts/scan.py         1단계 - 저장소 읽기
+  scripts/scan.py         1단계 - 프로젝트 코드 읽기
   scripts/build.py        3단계 - HTML 만들기
   assets/template.html    결과물 모양
   references/map-guide.md 설명 파일(map.json) 쓰는 법
