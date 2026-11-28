@@ -84,6 +84,16 @@ def utf8_console():
             pass
 
 
+def check_folder(root):
+    """없는 폴더·파일을 주면 쉬운 말로 알리고 멈춘다."""
+    import sys
+    p = Path(root).expanduser()
+    if not p.is_dir():
+        print(f"폴더를 찾을 수 없어요: {root}\n프로젝트 폴더 경로가 맞는지 확인해 주세요.")
+        sys.exit(2)
+    return p.resolve()
+
+
 def is_test(rel):
     return bool(TEST_PATH.search(rel))
 

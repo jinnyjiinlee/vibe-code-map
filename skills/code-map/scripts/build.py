@@ -50,8 +50,12 @@ def build(repo, mp):
     files, edges = s["files"], s["edges"]
     problems = []
     groups = mp.get("groups", [])
-    if not 2 <= len(groups) <= 8:
-        problems.append(f"덩어리가 {len(groups)}개 - 3~6개로 묶는다")
+    notes = []
+    if not groups:
+        problems.append("덩어리(groups)가 하나도 없다 - 최소 1개")
+        groups = [{"key": "all", "name": "전체"}]
+    elif not 3 <= len(groups) <= 6:
+        notes.append(f"덩어리가 {len(groups)}개 - 보통 3~6개가 보기 좋다(파일이 아주 적으면 1~2개도 괜찮다)")
     for k, g in enumerate(groups):
         if not re.fullmatch(r"[A-Za-z0-9_-]+", str(g.get("key", ""))):
             problems.append(f"덩어리 key는 영문·숫자·_·- 만: {g.get('key')!r}")
@@ -128,7 +132,7 @@ def build(repo, mp):
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = TEMPLATE.read_text(encoding="utf-8").replace("{{TITLE}}", htmllib.escape(data["title"], quote=True))
     html = html.replace("/*__DATA__*/null", blob, 1)
-    return html, stats, problems, s
+    return html, stats, problems, s, notes
 
 
 def main():
@@ -137,10 +141,17 @@ def main():
     ap.add_argument("map")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
-    root = Path(a.repo).resolve()
+    root = codescan.check_folder(a.repo)
     out = Path(a.out) if a.out else root / "코드지도" / "코드_지도.html"
-    mp = json.loads(Path(a.map).read_text(encoding="utf-8"))
-    html, stats, problems, s = build(root, mp)
+    try:
+        mp = json.loads(Path(a.map).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"설명 파일(map.json)이 없어요: {a.map}")
+        sys.exit(2)
+    except json.JSONDecodeError as e:
+        print(f"설명 파일(map.json) {e.lineno}번째 줄 근처 모양이 깨졌어요 - 쉼표·따옴표·괄호를 확인해 주세요.")
+        sys.exit(2)
+    html, stats, problems, s, notes = build(root, mp)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"저장: {out}")
@@ -148,6 +159,8 @@ def main():
           f"테스트 파일 {stats['testFiles']}개 · 검사 {stats['tests']}개 · 검사가 닿는 파일 {stats['covered']}개")
     if s["secrets"]:
         print(f"비밀 값처럼 보이는 줄 {len(s['secrets'])}곳은 HTML에서 가렸다")
+    for n in notes:
+        print("참고:", n)
     if problems:
         print("\n고칠 것:")
         for p in problems:

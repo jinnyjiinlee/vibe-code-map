@@ -197,7 +197,7 @@ const OV={};
 function svgOv(name,build){const g=mk('g',{opacity:0,style:'transition:opacity .6s'},gSh);build(g);OV[name]=g;return g}
 function on(name,v){const o=OV[name];if(!o)return;if(o.tagName==='g')o.setAttribute('opacity',v?1:0);else o.classList.toggle('on',!!v)}
 // 덩어리 줄 배치
-const NG=GK.length,SP=1440/NG,RMAX=Math.min(180,SP/2-22),CY=350;
+const NG=GK.length,SP=1440/NG,RMAX=Math.min(NG<=2?150:180,SP/2-22),CY=350;
 const maxCnt=Math.max(1,...GK.map(g=>S.gcount[g]||0));
 const GL={};GK.forEach((g,k)=>{const R=Math.max(54,RMAX*Math.sqrt((S.gcount[g]||0)/maxCnt));GL[g]={cx:80+SP*(k+.5),cy:CY,R}});
 const big=NG<=3?56:NG<=4?46:38,small=NG<=3?23:NG<=4?20:17;
@@ -291,7 +291,7 @@ function go(k){
 }
 function nav(){
   const cur=beat===0?-1:scene;
-  $('nav').innerHTML=SCN.map((s,k)=>'<button data-s="'+k+'" class="'+(k===cur?'cur':'')+'">'+(k+1)+' '+s+'</button>').join('')+
+  $('nav').innerHTML=SCN.map((s,k)=>k===1&&!PT.length?'':'<button data-s="'+k+'" class="'+(k===cur?'cur':'')+'">'+(k+1)+' '+s+'</button>').join('')+
    '<span class="sp"></span><button id="hs" class="'+(document.body.classList.contains('nosay')?'on':'')+'">'+(document.body.classList.contains('nosay')?'말 보이기 (H)':'말 가리기 (H)')+'</button>'+
    '<button id="pp" class="'+(playing?'on':'')+'">'+(playing?'자동 재생 중 (P)':'자동 재생 (P)')+'</button>'+
    '<button id="fs">'+(document.fullscreenElement?'전체 화면 끝 (F)':'전체 화면 (F)')+'</button>';

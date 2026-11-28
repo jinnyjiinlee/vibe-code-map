@@ -23,9 +23,15 @@ def main():
     ap.add_argument("repo")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
-    root = Path(a.repo).resolve()
+    root = codescan.check_folder(a.repo)
     out = Path(a.out) if a.out else root / "코드지도" / "scan.json"
     s = codescan.scan(root)
+    if not s["files"]:
+        print(f"# {root.name} - 코드 파일을 하나도 못 찾았어요.")
+        print("- 프로젝트 폴더가 맞나요? (코드가 든 폴더의 한 단계 위를 골랐을 수도 있어요)")
+        print("- 읽는 파일: .py .js .ts .jsx .tsx .vue .svelte .kt .java .swift .go .rb .php .rs .dart .html .css")
+        print("- node_modules·build·dist 같은 자동 생성 폴더는 일부러 건너뜁니다")
+        sys.exit(3)
     files, edges = s["files"], s["edges"]
     main_f = [f for f in files if not f["test"]]
     tests = [f for f in files if f["test"]]
