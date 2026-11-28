@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>점심 고르기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>오늘 점심 뭐 먹지?</h1>
+    <form id="ask">
+      <label>날씨
+        <select name="weather">
+          <option value="sunny">맑음</option>
+          <option value="rainy">비</option>
+          <option value="cold">추움</option>
+          <option value="hot">더움</option>
+        </select>
+      </label>
+      <label>기분
+        <select name="mood">
+          <option value="normal">보통</option>
+          <option value="tired">피곤</option>
+          <option value="happy">신남</option>
+        </select>
+      </label>
+      <label>예산(원)
+        <input name="budget" type="number" min="5000" step="1000">
+      </label>
+      <button type="submit">골라 줘</button>
+    </form>
+    <section id="result" hidden></section>
+    <h2>최근에 먹은 것</h2>
+    <ul id="history"></ul>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

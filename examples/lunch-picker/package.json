@@ -1,0 +1,10 @@
+{
+  "name": "lunch-picker",
+  "version": "1.0.0",
+  "description": "날씨·기분·예산으로 오늘 점심 메뉴를 골라 주는 작은 웹 앱 (코드 지도 예시용)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT"
+}

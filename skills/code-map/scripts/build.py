@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""3단계: 저장소 + map.json(Claude가 쓴 설명) → 코드 지도 HTML 한 장.
+
+실행:  python3 build.py <저장소 폴더> <map.json> [-o 코드지도/코드_지도.html]
+인터넷 없이 열린다(외부 글꼴·CDN 없음). 코드는 HTML 안에 들어가고, 비밀 값처럼 보이는 줄은 가린다.
+"""
+import argparse
+import fnmatch
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import codescan  # noqa: E402
+
+PALETTE = ["#2f6fdf", "#d97a00", "#0a8a63", "#6b4fd9", "#8a6d3b", "#3a8ab3", "#b33a3a", "#5b6470"]
+TEMPLATE = HERE.parent / "assets" / "template.html"
+
+
+def place(path, rules):
+    if path in rules:
+        return rules[path]
+    for pat, v in rules.items():
+        if any(ch in pat for ch in "*?[") and fnmatch.fnmatch(path, pat):
+            return v
+    return None
+
+
+def build(repo, mp):
+    s = codescan.scan(repo)
+    files, edges = s["files"], s["edges"]
+    problems = []
+    groups = mp.get("groups", [])
+    if not 2 <= len(groups) <= 8:
+        problems.append(f"덩어리가 {len(groups)}개 - 3~6개로 묶는다")
+    for k, g in enumerate(groups):
+        g.setdefault("color", PALETTE[k % len(PALETTE)])
+        g.setdefault("line", "")
+    if not any(g.get("core") for g in groups):
+        for g in groups[:3]:
+            g["core"] = True
+    gkeys = {g["key"] for g in groups}
+    rules = mp.get("files", {})
+
+    names = Counter(f["name"] for f in files)
+    checks = {}
+    for a, b in edges:
+        if files[a]["test"] and not files[b]["test"]:
+            checks.setdefault(a, []).append(b)
+    for f in files:
+        f["show"] = f["name"] if names[f["name"]] == 1 else "/".join(f["path"].split("/")[-2:])
+        r = place(f["path"], rules)
+        if f["test"]:
+            tgt = [files[b] for b in checks.get(f["id"], [])]
+            if r and r.get("group") in gkeys:
+                g = r["group"]
+            else:
+                cnt = Counter(t.get("group") for t in tgt if t.get("group"))
+                g = cnt.most_common(1)[0][0] if cnt else groups[0]["key"]
+            what = ", ".join(t["show"] for t in tgt[:4]) + (" 외" if len(tgt) > 4 else "")
+            f.update(group=g, sub="검사(테스트)",
+                     desc=(r or {}).get("desc") or f"검사 {f['tests']}개" + (f" · 확인하는 파일: {what}" if what else ""))
+            continue
+        if not r or r.get("group") not in gkeys:
+            problems.append(f"덩어리 없음: {f['path']}")
+            r = {"group": groups[-1]["key"], "sub": "기타", "desc": ""}
+        f.update(group=r["group"], sub=r.get("sub") or "기타", desc=r.get("desc", ""))
+    # 테스트 그룹은 코드 파일 그룹이 정해진 뒤 다시 계산
+    for f in files:
+        if f["test"] and not (place(f["path"], rules) or {}).get("group"):
+            cnt = Counter(files[b]["group"] for b in checks.get(f["id"], []))
+            if cnt:
+                f["group"] = cnt.most_common(1)[0][0]
+
+    by_path = {f["path"]: f for f in files}
+    flow = mp.get("flow", {"title": "", "steps": []})
+    steps = []
+    for st in flow.get("steps", []):
+        f = by_path.get(st["file"])
+        if not f:
+            problems.append(f"흐름에 적은 파일이 없음: {st['file']}")
+            continue
+        steps.append({"i": f["id"], "cap": st.get("cap", ""), "sub": st.get("sub", "")})
+    if len({x["i"] for x in steps}) != len(steps):
+        problems.append("흐름에 같은 파일이 두 번 나옴 - 한 번씩만")
+
+    main = [f for f in files if not f["test"]]
+    tests = [f for f in files if f["test"]]
+    main_edges = [(a, b) for a, b in edges if not files[a]["test"] and not files[b]["test"]]
+    covered = {b for a, bs in checks.items() for b in bs}
+    stats = {
+        "files": len(main), "lines": sum(f["lines"] for f in main), "edges": len(main_edges),
+        "testFiles": len(tests), "tests": sum(f["tests"] for f in tests),
+        "covered": len(covered), "gcount": dict(Counter(f["group"] for f in main)),
+        "gtests": {g: sum(f["tests"] for f in tests if f["group"] == g) for g in gkeys},
+    }
+    nodes = [{"i": f["id"], "n": f["show"], "p": f["path"], "g": f["group"], "sub": f["sub"], "d": f["desc"],
+              "ln": f["lines"], "t": f["test"], "tc": f["tests"], "code": codescan.redact(f["code"])} for f in files]
+    data = {
+        "title": mp.get("title") or s["name"], "oneLiner": mp.get("oneLiner", ""),
+        "groups": groups, "nodes": nodes, "edges": edges,
+        "flow": {"title": flow.get("title", ""), "steps": steps, "end": flow.get("end", {})},
+        "say": mp.get("say", {}), "trust": mp.get("trust", {}), "glossary": mp.get("glossary", []),
+        "stats": stats,
+    }
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", blob)
+    html = html.replace("{{TITLE}}", data["title"].replace("<", "&lt;"))
+    return html, stats, problems, s
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("repo")
+    ap.add_argument("map")
+    ap.add_argument("-o", "--out")
+    a = ap.parse_args()
+    root = Path(a.repo).resolve()
+    out = Path(a.out) if a.out else root / "코드지도" / "코드_지도.html"
+    mp = json.loads(Path(a.map).read_text(encoding="utf-8"))
+    html, stats, problems, s = build(root, mp)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print(f"저장: {out}")
+    print(f"코드 파일 {stats['files']}개 · {stats['lines']:,}줄 · 선 {stats['edges']}개 · "
+          f"테스트 파일 {stats['testFiles']}개 · 검사 {stats['tests']}개 · 검사가 닿는 파일 {stats['covered']}개")
+    if s["secrets"]:
+        print(f"비밀 값처럼 보이는 줄 {len(s['secrets'])}곳은 HTML에서 가렸다")
+    if problems:
+        print("\n고칠 것:")
+        for p in problems:
+            print("-", p)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
