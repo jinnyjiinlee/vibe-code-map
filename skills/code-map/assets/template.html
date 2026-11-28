@@ -234,6 +234,11 @@ $('tt').textContent=D.title+', 코드는 이렇게 생겼어요';$('t1').textCon
 $('tstats').textContent='코드 파일 '+S.files+'개 · '+fmt(S.lines)+'줄 · 검사 '+S.tests+'개';
 
 // ---------- 장면·박자 ----------
+const LEFT=(D.left||[]).map(r=>r.why+' '+r.n+'개'+(r.ex&&r.ex.length?'('+r.ex.join(', ')+(r.n>r.ex.length?' 등':'')+')':'')).join(' · ');
+// 전체 지도에서 검사 파일 자리: 검사하는 파일들 근처
+TESTS.forEach((n,k)=>{const tg=E.filter(e=>e.s===n&&!e.t.isT).map(e=>FL[e.t.i]).filter(Boolean);
+  if(tg.length){const x=tg.reduce((a,p)=>a+p.x,0)/tg.length,y=tg.reduce((a,p)=>a+p.y,0)/tg.length;n.fp={x:x+28*Math.cos(k*2.4),y:Math.min(660,y+34+8*Math.sin(k*2.4))}}
+  else n.fp={x:1460,y:200+k*26}});
 const SCN=['덩어리','흐름 따라가기','어떻게 믿나','전체 지도'];
 const SAYK=['groups','flow','trust','map'];
 let scene=0,beat=0,hover=null,playing=true,timer=null;
@@ -281,7 +286,9 @@ B.push({s:2,dur:4600,f(){chip(2);trustLayout(true);
 // 4. 전체 지도
 FIRST.push(B.length);
 B.push({s:3,dur:4000,f(){chip(3);layoutFull(1);mainEdges(()=>true,.28);on('legend',1);
-  cap('전체 지도: 코드 파일 '+S.files+'개 · 선 '+S.edges+'개','점에 마우스를 올리면 연결만 밝아지고, 누르면 실제 코드가 열려요')}});
+  TESTS.forEach(n=>{n.t.x=n.fp.x;n.t.y=n.fp.y;n.t.o=.9;n.t.r=6});E.forEach(e=>{if(e.test&&!e.t.isT){e.to=.3;e.col='#5fd39b'}});
+  cap('전체 지도: 코드 파일 '+S.files+'개'+(S.testFiles?' + 검사 파일 '+S.testFiles+'개(초록 고리)':'')+' · 선 '+S.edges+'개',
+    '점에 마우스를 올리면 연결만 밝아지고, 누르면 실제 코드가 열려요'+(LEFT?'<br><span style="font-size:20px;color:#7f8a99">지도에 일부러 안 넣은 파일: '+esc(LEFT)+'</span>':''))}});
 
 function go(k){
   beat=Math.max(0,Math.min(B.length-1,k));const b=B[beat];scene=b.s;reset();b.f();nav();
@@ -305,7 +312,7 @@ document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle
 function toggleSay(){document.body.classList.toggle('nosay');nav()}
 
 function tipShow(n){if(scene!==3||n.o<.3)return;const t=$('tip');
-  t.innerHTML='<b>'+esc(n.n)+'</b> · '+esc(GR[n.g].name)+'<br>'+esc(n.d)+'<br><span style="color:#5b6470">'+n.ln+'줄 · 연결 '+n.nb.size+'개 · 누르면 코드</span>';
+  t.innerHTML='<b>'+esc(n.n)+'</b> · '+(n.isT?'검사 파일':esc(GR[n.g].name))+'<br>'+esc(n.d)+'<br><span style="color:#5b6470">'+n.ln+'줄'+(n.isT?'':' · 연결 '+n.nb.size+'개')+' · 누르면 코드</span>';
   t.style.display='block';t.style.left=Math.min(W-460,n.x+18)+'px';t.style.top=Math.min(H-160,n.y+14)+'px'}
 function frame(now){
   const hv=scene===3?hover:null;
@@ -337,7 +344,8 @@ function fileBtn(n){return '<li><button class="fbtn" data-i="'+n.i+'"><span clas
 function buildMap(){
   const gnode=g=>'<a class="node" href="#g-'+g+'" style="--c:'+GR[g].color+'"><b>'+esc(GR[g].name)+'</b><span>'+esc(GR[g].line)+'</span></a>';
   let h='<h1>'+esc(D.title)+' 코드 지도</h1><p class="lead">'+esc(D.oneLiner)+(D.oneLiner?(/[.!?다요]$/.test(D.oneLiner)?' ':'. '):'')+'<b>파일 이름을 누르면 오른쪽에 실제 코드</b>가 열린다.</p>'+
-   '<p class="stats">코드 파일 '+S.files+'개 · '+fmt(S.lines)+'줄 · 테스트 파일 '+S.testFiles+'개 · 검사 '+S.tests+'개</p>';
+   '<p class="stats">코드 파일 '+S.files+'개 · '+fmt(S.lines)+'줄 · 테스트 파일 '+S.testFiles+'개 · 검사 '+S.tests+'개</p>'+
+   (LEFT?'<p class="lead" style="font-size:15px;margin:-18px 0 24px">지도에 일부러 안 넣은 파일: '+esc(LEFT)+'</p>':'');
   h+='<div class="flow">'+CORE.map(gnode).join('<div class="arrow">→</div>')+'</div>';
   const rest=GK.filter(g=>!CORE.includes(g));if(rest.length)h+='<div class="under">'+rest.map(gnode).join('')+'</div>';else h+='<div style="height:26px"></div>';
   if(PT.length)h+='<div class="box"><b>'+esc(D.flow.title)+'</b><ol>'+PT.map(p=>'<li><span class="gl" style="color:'+GR[p.node.g].color+'">'+esc(GR[p.node.g].name)+'</span> <button class="fbtn" style="display:inline;width:auto" data-i="'+p.i+'"><span class="fn">'+esc(p.node.n)+'</span></button> - '+esc(p.cap)+'</li>').join('')+'</ol></div>';

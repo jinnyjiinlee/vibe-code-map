@@ -101,12 +101,12 @@ def is_test(rel):
 def collect(root):
     """저장소 안 코드 파일을 읽는다. 비밀 파일·큰 파일·빌드 결과물은 건너뛴다."""
     root = Path(root).resolve()
-    files, skipped = [], {"secret": [], "big": [], "many": 0}
+    files, skipped = [], {"secret": [], "big": [], "many": 0, "other": [], "tool": []}
     for p in sorted(root.rglob("*")):
         rel_parts = p.relative_to(root).parts
         if any(part in SKIP_DIRS or (part.startswith(".") and part not in (".",)) for part in rel_parts[:-1]):
             continue
-        if p.is_symlink() or not p.is_file() or p.suffix.lower() not in LANG:
+        if p.is_symlink() or not p.is_file():
             continue
         if not p.resolve().is_relative_to(root):
             continue
@@ -114,7 +114,12 @@ def collect(root):
         if SECRET_FILE.search(p.name):
             skipped["secret"].append(rel)
             continue
+        if p.suffix.lower() not in LANG:
+            if not p.name.startswith("."):
+                skipped["other"].append(rel)  # 설명·설정·그림 등 코드가 아닌 파일
+            continue
         if SKIP_FILE.search(p.name):
+            skipped["tool"].append(rel)  # 도구 설정 파일(vite.config.js 등)
             continue
         if p.stat().st_size > MAX_BYTES:
             skipped["big"].append(rel)

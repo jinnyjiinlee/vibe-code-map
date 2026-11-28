@@ -32,6 +32,23 @@ def place(path, rules):
     return None
 
 
+def left_out(sk):
+    """지도에 일부러 안 넣은 파일 - 화면에 「뺀 파일 N개(이유)」로 보여 준다."""
+    rows = []
+    def add(paths, why, n=None):
+        n = len(paths) if n is None else n
+        if n:
+            rows.append({"n": n, "why": why, "ex": [Path(x).name for x in paths[:4]]})
+    add(sk.get("other", []), "코드가 아닌 파일(설명서·설정·그림)")
+    add(sk.get("tool", []), "도구 설정 파일")
+    add(sk.get("secret", []), "비밀 파일이라 안 읽음")
+    add(sk.get("big", []), "너무 큰 파일")
+    add(sk.get("encoding", []), "글자 방식을 몰라 못 읽음")
+    add([], "public 폴더 안 화면 자료", sk.get("assets", 0))
+    add([], "파일이 너무 많아 뺌", sk.get("many", 0))
+    return rows
+
+
 def set_show_names(files):
     """화면에 쓸 짧은 이름. 같은 이름(page.tsx 등)은 겹치지 않을 때까지 폴더를 앞에 붙인다."""
     for f in files:
@@ -127,7 +144,7 @@ def build(repo, mp):
         "groups": groups, "nodes": nodes, "edges": edges,
         "flow": {"title": flow.get("title", ""), "steps": steps, "end": flow.get("end", {})},
         "say": mp.get("say", {}), "trust": mp.get("trust", {}), "glossary": mp.get("glossary", []),
-        "stats": stats,
+        "stats": stats, "left": left_out(s["skipped"]),
     }
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = TEMPLATE.read_text(encoding="utf-8").replace("{{TITLE}}", htmllib.escape(data["title"], quote=True))
