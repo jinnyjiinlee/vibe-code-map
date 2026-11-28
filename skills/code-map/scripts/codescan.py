@@ -126,6 +126,13 @@ def collect(root):
             "tests": len(TEST_COUNT.get(lang, re.compile(r"$^")).findall(code)) if test else 0,
             "code": code,
         })
+    # 앱 코드(src·app 폴더)가 따로 있으면 public·static 안 HTML·CSS는 「코드」가 아니라 자료로 본다
+    if any(f["path"].startswith(("src/", "app/", "lib/")) for f in files):
+        before = len(files)
+        files = [f for f in files if not (f["lang"] == "web" and f["path"].split("/")[0] in ("public", "static"))]
+        skipped["assets"] = before - len(files)
+        for k, f in enumerate(files):
+            f["id"] = k
     for f in files:
         found = DECL.get(f["lang"], re.compile(r"$^")).findall(f["code"])
         found = [x if isinstance(x, str) else next((y for y in x if y), "") for x in found]

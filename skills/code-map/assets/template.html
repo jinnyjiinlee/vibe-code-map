@@ -52,7 +52,7 @@ body.nosay #say{visibility:hidden}
 #bar{position:absolute;left:0;top:896px;height:4px;background:var(--amber);width:0}
 #tip{position:absolute;pointer-events:none;background:#fff;color:#111;border-radius:10px;padding:10px 14px;font-size:19px;max-width:440px;line-height:1.5;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #tip b{font-family:Menlo,Consolas,monospace}
-svg text{font-family:Menlo,Consolas,monospace}
+svg text{font-family:Menlo,Consolas,monospace;paint-order:stroke;stroke:#101217;stroke-width:4px;stroke-linejoin:round}
 /* ---------- 지도 ---------- */
 #map{max-width:1180px;margin:0 auto;padding:calc(var(--top) + 40px) 20px 80px;color:#111418;font-size:16px;line-height:1.7}
 #map h1{font-size:34px;margin:0 0 4px;letter-spacing:-.02em}
@@ -171,7 +171,7 @@ const FL={};(function(){
   rest.forEach((g,k)=>C[g]=[rest.length===1?.5:.1+.8*k/Math.max(1,rest.length-1),k%2?.08:.9]);
   const P=MAIN.map((n,k)=>{const c=C[n.g],a=k*2.4;return{n,x:X0+c[0]*BW+Math.cos(a)*40,y:Y0+c[1]*BH+Math.sin(a)*40}});
   const by=new Map(P.map(p=>[p.n,p]));const L=E.filter(e=>!e.test&&!e.t.isT).map(e=>[by.get(e.s),by.get(e.t)]);
-  const K=Math.sqrt(BW*BH/Math.max(1,P.length))*.7;let T=BW/8;
+  const K=Math.sqrt(BW*BH/Math.max(1,P.length))*(P.length>80?.5:P.length>40?.6:.7);let T=BW/8;
   for(let it=0;it<420;it++){P.forEach(p=>{p.dx=0;p.dy=0});
     for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)+.1,f=K*K/d;a.dx+=dx/d*f;a.dy+=dy/d*f;b.dx-=dx/d*f;b.dy-=dy/d*f}
     L.forEach(([s,t])=>{const dx=t.x-s.x,dy=t.y-s.y,d=Math.sqrt(dx*dx+dy*dy)+.1,f=d*d/K*.5;s.dx+=dx/d*f;s.dy+=dy/d*f;t.dx-=dx/d*f;t.dy-=dy/d*f});
@@ -182,10 +182,11 @@ const FL={};(function(){
 })();
 MAIN.forEach(n=>{n.x=FL[n.i].x;n.y=FL[n.i].y;n.rf=6+Math.min(12,Math.sqrt(n.deg)*2.2)});
 // 라벨: 연결 많은 순으로, 겹치면 생략(마우스를 올리면 보임)
-{const boxes=MAIN.map(n=>{const p=FL[n.i];return[p.x-n.rf-2,p.y-n.rf-2,p.x+n.rf+2,p.y+n.rf+2,n]});
- const cut=MAIN.length>40?4:0;
- [...MAIN].sort((a,b)=>b.deg-a.deg).forEach(n=>{n.flab=0;if(n.deg<cut)return;const p=FL[n.i],x0=p.x+n.rf+3,b=[x0,p.y-11,x0+n.n.length*9.2+4,p.y+11];
-  if(boxes.some(q=>q[4]!==n&&b[0]<q[2]&&q[0]<b[2]&&b[1]<q[3]&&q[1]<b[3]))return;boxes.push(b);n.flab=1})}
+{const big=MAIN.length>40,boxes=big?[]:MAIN.map(n=>{const p=FL[n.i];return[p.x-n.rf-2,p.y-n.rf-2,p.x+n.rf+2,p.y+n.rf+2,n]});
+ let shown=0;const cap=big?18:999;
+ [...MAIN].sort((a,b)=>b.deg-a.deg).forEach(n=>{n.flab=0;if(shown>=cap||(big&&n.deg<3))return;const p=FL[n.i],x0=p.x+n.rf+3,b=[x0,p.y-11,x0+n.n.length*9.2+4,p.y+11];
+  if(boxes.some(q=>q[4]!==n&&b[0]<q[2]&&q[0]<b[2]&&b[1]<q[3]&&q[1]<b[3]))return;boxes.push(b);n.flab=1;shown++})}
+MAIN.filter(n=>n.flab).forEach(n=>gNl.append(n.el));
 
 // ---------- 장면용 도형·글자 ----------
 const OV={};

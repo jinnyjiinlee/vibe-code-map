@@ -32,6 +32,19 @@ def place(path, rules):
     return None
 
 
+def set_show_names(files):
+    """화면에 쓸 짧은 이름. 같은 이름(page.tsx 등)은 겹치지 않을 때까지 폴더를 앞에 붙인다."""
+    for f in files:
+        f["show"] = f["name"]
+    for depth in range(2, 8):
+        cnt = Counter(f["show"] for f in files)
+        dup = [f for f in files if cnt[f["show"]] > 1]
+        if not dup:
+            break
+        for f in dup:
+            f["show"] = "/".join(f["path"].split("/")[-depth:])
+
+
 def build(repo, mp):
     s = codescan.scan(repo)
     files, edges = s["files"], s["edges"]
@@ -52,35 +65,34 @@ def build(repo, mp):
     gkeys = {g["key"] for g in groups}
     rules = mp.get("files", {})
 
-    names = Counter(f["name"] for f in files)
+    set_show_names(files)
     checks = {}
     for a, b in edges:
         if files[a]["test"] and not files[b]["test"]:
             checks.setdefault(a, []).append(b)
+    # 코드 파일 먼저 덩어리를 정한다
     for f in files:
-        f["show"] = f["name"] if names[f["name"]] == 1 else "/".join(f["path"].split("/")[-2:])
-        r = place(f["path"], rules)
         if f["test"]:
-            tgt = [files[b] for b in checks.get(f["id"], [])]
-            if r and r.get("group") in gkeys:
-                g = r["group"]
-            else:
-                cnt = Counter(t.get("group") for t in tgt if t.get("group"))
-                g = cnt.most_common(1)[0][0] if cnt else groups[0]["key"]
-            what = ", ".join(t["show"] for t in tgt[:4]) + (" 외" if len(tgt) > 4 else "")
-            f.update(group=g, sub="검사(테스트)",
-                     desc=(r or {}).get("desc") or f"검사 {f['tests']}개" + (f" · 확인하는 파일: {what}" if what else ""))
             continue
+        r = place(f["path"], rules)
         if not r or r.get("group") not in gkeys:
             problems.append(f"덩어리 없음: {f['path']}")
             r = {"group": groups[-1]["key"], "sub": "기타", "desc": ""}
         f.update(group=r["group"], sub=r.get("sub") or "기타", desc=r.get("desc", ""))
-    # 테스트 그룹은 코드 파일 그룹이 정해진 뒤 다시 계산
+    # 테스트는 검사하는 코드 파일이 가장 많은 덩어리로
     for f in files:
-        if f["test"] and not (place(f["path"], rules) or {}).get("group"):
-            cnt = Counter(files[b]["group"] for b in checks.get(f["id"], []))
-            if cnt:
-                f["group"] = cnt.most_common(1)[0][0]
+        if not f["test"]:
+            continue
+        r = place(f["path"], rules) or {}
+        tgt = [files[b] for b in checks.get(f["id"], [])]
+        if r.get("group") in gkeys:
+            g = r["group"]
+        else:
+            cnt = Counter(t["group"] for t in tgt)
+            g = cnt.most_common(1)[0][0] if cnt else groups[0]["key"]
+        what = ", ".join(t["show"] for t in tgt[:4]) + (" 외" if len(tgt) > 4 else "")
+        f.update(group=g, sub="검사(테스트)",
+                 desc=r.get("desc") or f"검사 {f['tests']}개" + (f" · 확인하는 파일: {what}" if what else ""))
 
     by_path = {f["path"]: f for f in files}
     flow = mp.get("flow", {"title": "", "steps": []})
