@@ -57,6 +57,16 @@ Claude가 알아서 내려받아 제자리(`~/.claude/skills/code-map`)에 넣�
 - 맥 터미널에 한 줄: `curl -fsSL https://raw.githubusercontent.com/jinnyjiinlee/vibe-code-map/main/install.sh | sh`
 - 또는 이 페이지 초록색 **Code** 버튼 → **Download ZIP** → 압축 풀기 → 안의 `skills/code-map` 폴더를 `~/.claude/skills/` 안에 복사
   - `~/.claude`는 숨김 폴더다. 맥 Finder에서 `Cmd + Shift + G`를 누르고 `~/.claude/skills`를 입력하면 열린다. 폴더가 없으면 만든다
+  - 윈도우는 파일 탐색기 주소창에 `%USERPROFILE%\.claude\skills`를 입력하면 열린다
+
+</details>
+
+<details>
+<summary>윈도우에서 쓴다면</summary>
+
+- 설치는 위 1번처럼 Claude에게 부탁하는 게 가장 쉽다
+- 파이썬이 없으면 [python.org](https://www.python.org/downloads/)에서 받는다. 설치 첫 화면 아래 **Add python.exe to PATH**에 체크
+- 한글 파일 이름·윈도우 메모장으로 저장한 코드(한글 인코딩)도 그대로 읽는다
 
 </details>
 
@@ -70,7 +80,8 @@ Claude가 알아서 내려받아 제자리(`~/.claude/skills/code-map`)에 넣�
 ## 필요한 것
 
 - [Claude Code](https://claude.com/claude-code)
-- 파이썬 3 (맥에는 대부분 이미 있다) - 추가 설치할 패키지는 없다
+- 파이썬 3.9 이상 (맥에는 대부분 이미 있다) - 추가로 설치할 것은 없다
+- 맥·윈도우·리눅스 모두 된다
 - 인터넷 없이 열리는 HTML이라 받는 사람도 아무것도 깔 필요 없다
 
 ## 어떤 프로젝트에 되나

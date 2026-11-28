@@ -13,6 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codescan  # noqa: E402
 
+codescan.utf8_console()
+
 ENTRY = ("main.", "index.", "app.", "App.", "page.", "layout.", "server.", "MainActivity.", "manage.", "cli.")
 
 
@@ -64,6 +66,8 @@ def main():
         for h in s["secrets"][:20]:
             print(f"- {h['path']}:{h['line']}")
     sk = s["skipped"]
+    if sk.get("encoding"):
+        print("\n## 글자 방식을 몰라 못 읽은 파일:", ", ".join(sk["encoding"]))
     if sk["secret"] or sk["big"] or sk["many"]:
         print("\n## 건너뛴 파일")
         if sk["secret"]:

@@ -61,6 +61,29 @@ PY_IMPORT = re.compile(r"^\s*import\s+([\w.]+(?:\s*,\s*[\w.]+)*)", re.M)
 JS_EXT = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".svelte", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"]
 
 
+def read_text(p):
+    """UTF-8(BOM 포함) → 윈도우 한글(cp949) 순서로 읽어 본다. 줄 끝은 \n 으로 맞춘다."""
+    raw = p.read_bytes()
+    if b"\x00" in raw[:4000]:
+        return None
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return raw.decode(enc).replace("\r\n", "\n").replace("\r", "\n")
+        except UnicodeDecodeError:
+            pass
+    return None
+
+
+def utf8_console():
+    """윈도우 콘솔에서 한글이 깨지지 않게 출력을 UTF-8로."""
+    import sys
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
 def is_test(rel):
     return bool(TEST_PATH.search(rel))
 
@@ -89,9 +112,9 @@ def collect(root):
         if len(files) >= MAX_FILES:
             skipped["many"] += 1
             continue
-        try:
-            code = p.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
+        code = read_text(p)
+        if code is None:
+            skipped.setdefault("encoding", []).append(rel)
             continue
         lang = LANG[p.suffix.lower()]
         test = is_test(rel)

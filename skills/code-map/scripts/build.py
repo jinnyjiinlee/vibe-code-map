@@ -17,6 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import codescan  # noqa: E402
 
+codescan.utf8_console()
+
 PALETTE = ["#2f6fdf", "#d97a00", "#0a8a63", "#6b4fd9", "#8a6d3b", "#3a8ab3", "#b33a3a", "#5b6470"]
 TEMPLATE = HERE.parent / "assets" / "template.html"
 
