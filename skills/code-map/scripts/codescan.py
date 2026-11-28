@@ -43,7 +43,7 @@ TEST_COUNT = {
     "rs": re.compile(r"#\[test\]", re.M),
 }
 DECL = {
-    "py": re.compile(r"^(?:async\s+)?(?:def|class)\s+([A-Za-z_]\w*)", re.M),
+    "py": re.compile(r"^(?:(?:async\s+)?(?:def|class)\s+([A-Za-z_]\w*)|([A-Z][A-Z0-9_]+)\s*(?::[^=\n]+)?=)", re.M),
     "js": re.compile(r"^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function\*?|class|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)", re.M),
     "jvm": re.compile(r"^\s{0,4}(?:(?:public|private|protected|internal|static|final|data|sealed|enum|abstract|open|"
                       r"inline|value|override|suspend|fileprivate|struct|actor|record|partial|async)\s+)*"
@@ -56,7 +56,7 @@ DECL = {
 }
 JS_IMPORT = re.compile(r"(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['\"]([.@~/][^'\"]+)['\"]")
 WEB_REF = re.compile(r"(?:\bsrc|\bhref)\s*=\s*['\"]([^'\":#?]+)['\"]|@import\s+(?:url\()?['\"]([^'\"]+)['\"]")
-PY_FROM = re.compile(r"^\s*from\s+(\.*)([\w.]*)\s+import\s+\(?([\w\s,]+)", re.M)
+PY_FROM = re.compile(r"^[ \t]*from[ \t]+(\.*)([\w.]*)[ \t]+import[ \t]+(\([^)]*\)|[^\n#]+)", re.M)
 PY_IMPORT = re.compile(r"^\s*import\s+([\w.]+(?:\s*,\s*[\w.]+)*)", re.M)
 JS_EXT = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".svelte", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"]
 
@@ -116,6 +116,8 @@ def collect(root):
         if code is None:
             skipped.setdefault("encoding", []).append(rel)
             continue
+        if not code.strip():
+            continue  # 빈 파일(빈 __init__.py 등)은 지도에 안 넣는다
         lang = LANG[p.suffix.lower()]
         test = is_test(rel)
         files.append({
@@ -125,7 +127,9 @@ def collect(root):
             "code": code,
         })
     for f in files:
-        f["names"] = sorted({n for n in DECL.get(f["lang"], re.compile(r"$^")).findall(f["code"]) if len(n) > 2})
+        found = DECL.get(f["lang"], re.compile(r"$^")).findall(f["code"])
+        found = [x if isinstance(x, str) else next((y for y in x if y), "") for x in found]
+        f["names"] = sorted({n for n in found if len(n) > 2})
     return files, skipped
 
 
@@ -231,7 +235,8 @@ def find_edges(files):
                     up = up[: len(up) - (len(dots) - 1)] if len(dots) > 1 else up
                     mod = ".".join([x for x in up + ([mod] if mod else []) if x])
                 targets.append(mod)
-                targets += [f"{mod}.{n.strip()}" if mod else n.strip() for n in names.split(",") if n.strip()]
+                names = names.strip("()")
+                targets += [f"{mod}.{n.split()[0]}" if mod else n.split()[0] for n in names.split(",") if n.strip()]
             for group in PY_IMPORT.findall(code):
                 targets += [m.strip() for m in group.split(",")]
             for t in targets:

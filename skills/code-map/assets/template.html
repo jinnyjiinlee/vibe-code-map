@@ -354,7 +354,12 @@ function hl(line,lang){let rest=line,tail='';const re=lang==='py'?/^(.*?)(#.*)$/
 function show(i){const n=byI[i],V=$('viewer');playing=false;clearTimeout(timer);$('bar').style.transition='none';$('bar').style.width='0';nav();
   const lang=/\.py$/.test(n.p)?'py':'c';
   V.querySelector('.p').textContent=n.p+'  ('+n.ln+'줄)';V.querySelector('.d').textContent=GR[n.g].name+(n.d?' · '+n.d:'');
-  $('code').innerHTML=n.code.split('\n').map((l,k)=>'<div class="r"><i>'+(k+1)+'</i><s>'+(hl(l,lang)||' ')+'</s></div>').join('');
+  let blk=null;
+  $('code').innerHTML=n.code.split('\n').map((l,k)=>{let body;
+    if(blk){body='<span class="c">'+esc(l)+'</span>';if(l.includes(blk))blk=null}
+    else{const t=l.trim(),q=lang==='py'?(t.startsWith('"""')?'"""':t.startsWith("'''")?"'''":null):(t.startsWith('/*')?'*/':null);
+      if(q){body='<span class="c">'+esc(l)+'</span>';const rest=lang==='py'?t.slice(3):t.slice(2);if(!rest.includes(q))blk=q}else body=hl(l,lang)}
+    return '<div class="r"><i>'+(k+1)+'</i><s>'+(body||' ')+'</s></div>'}).join('');
   $('code').scrollTop=0;V.classList.add('on')}
 $('x').onclick=()=>$('viewer').classList.remove('on');
 
